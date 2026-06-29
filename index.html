@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Helium Air — Founder Command Centre</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+/* ── Reset & Base ─────────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07090f;
+  --surface:#0c0f1e;
+  --surface2:#111526;
+  --surface3:#161b2e;
+  --border:#1c2440;
+  --border2:#242d4a;
+  --amber:#f5b841;
+  --amber-dim:#c9922a;
+  --amber-glow:rgba(245,184,65,0.12);
+  --amber-faint:rgba(245,184,65,0.06);
+  --red:#e04a35;
+  --red-dim:#8a2e20;
+  --red-glow:rgba(224,74,53,0.12);
+  --green:#3dd68c;
+  --green-dim:#1e7a4d;
+  --green-glow:rgba(61,214,140,0.10);
+  --blue:#4e8ef7;
+  --blue-glow:rgba(78,142,247,0.10);
+  --ice:#b8ccde;
+  --ice-dim:#6b8aab;
+  --ice-faint:#2a3650;
+  --white:#eeecea;
+  --text-muted:#4a6080;
+  --font-mono:'JetBrains Mono',ui-monospace,monospace;
+  --font-sans:'Inter',system-ui,sans-serif;
+  --radius:10px;
+  --radius-sm:6px;
+  --shadow:0 2px 20px rgba(0,0,0,0.5);
+}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--white);
+  font-family:var(--font-sans);
+  font-size:14px;
+  line-height:1.5;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ── Scrollbar ─────────────────────────────────────────────── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* ── Layout ─────────────────────────────────────────────────── */
+.app{display:flex;flex-direction:column;min-height:100vh}
+
+/* ── Header ─────────────────────────────────────────────────── */
+.header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 28px;height:60px;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:100;
+  backdrop-filter:blur(12px);
+}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-mark{
+  width:30px;height:30px;border-radius:7px;
+  background:var(--amber);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:13px;color:#000;letter-spacing:-0.5px;
+}
+.logo-name{font-weight:700;font-size:15px;letter-spacing:0.2px}
+.logo-sub{color:var(--ice-dim);font-size:11px;font-family:var(--font-mono);letter-spacing:1px;text-transform:uppercase}
+
+.header-right{display:flex;align-items:center;gap:12px}
+.week-badge{
+  display:flex;align-items:center;gap:6px;
+  background:var(--surface2);border:1px solid var(--border);
+  padding:6px 14px;border-radius:20px;font-size:12px;
+  font-family:var(--font-mono);color:var(--ice);
+}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(61,214,140,0.4)}50%{opacity:0.8;box-shadow:0 0 0 4px rgba(61,214,140,0)}}
+
+.btn{
+  display:flex;align-items:center;gap:6px;
+  padding:7px 14px;border-radius:var(--radius-sm);
+  font-size:12px;font-weight:600;cursor:pointer;
+  border:none;transition:all 0.2s;
+}
+.btn-outline{
+  background:transparent;border:1px solid var(--border2);color:var(--ice);
+}
+.btn-outline:hover{border-color:var(--amber);color:var(--amber)}
+.btn-amber{background:var(--amber);color:#000}
+.btn-amber:hover{background:var(--amber-dim);transform:translateY(-1px)}
+
+/* ── Tab Nav ─────────────────────────────────────────────────── */
+.tab-nav{
+  display:flex;align-items:center;gap:2px;
+  padding:0 28px;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+}
+.tab-btn{
+  padding:14px 20px;font-size:13px;font-weight:600;
+  color:var(--ice-dim);cursor:pointer;
+  border:none;background:transparent;
+  border-bottom:2px solid transparent;
+  transition:all 0.2s;display:flex;align-items:center;gap:7px;
+  white-space:nowrap;
+}
+.tab-btn:hover{color:var(--white)}
+.tab-btn.active{color:var(--amber);border-bottom-color:var(--amber)}
+.tab-icon{font-size:15px}
+.tab-badge{
+  background:var(--red);color:#fff;
+  font-size:10px;font-weight:700;
+  padding:1px 6px;border-radius:20px;
+  font-family:var(--font-mono);
+}
+
+/* ── Main Content ──────────────────────────────────────────── */
+.main{padding:24px 28px;flex:1}
+.tab-content{display:none;animation:fadeIn 0.3s ease}
+.tab-content.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── Section Title ─────────────────────────────────────────── */
+.section-title{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:16px;
+}
+.section-label{
+  display:flex;align-items:center;gap:8px;
+  font-size:11px;font-weight:700;letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--ice-dim);font-family:var(--font-mono);
+}
+.section-label::before{
+  content:'';display:block;width:3px;height:14px;
+  border-radius:2px;background:var(--amber);
+}
+.segment-label{
+  font-size:11px;font-family:var(--font-mono);
+  color:var(--amber);letter-spacing:1px;text-transform:uppercase;
+}
+
+/* ── KPI Grid ──────────────────────────────────────────────── */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:20px}
+
+.kpi-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:18px 20px;
+  cursor:pointer;transition:all 0.2s;position:relative;overflow:hidden;
+}
+.kpi-card:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:var(--shadow)}
+.kpi-card.urgent{border-color:rgba(224,74,53,0.4);background:linear-gradient(135deg,var(--surface) 60%,var(--red-glow))}
+.kpi-card.warn{border-color:rgba(245,184,65,0.3);background:linear-gradient(135deg,var(--surface) 60%,var(--amber-faint))}
+.kpi-card.good{border-color:rgba(61,214,140,0.3);background:linear-gradient(135deg,var(--surface) 60%,var(--green-glow))}
+
+.kpi-label{font-size:11px;color:var(--ice-dim);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:10px;font-family:var(--font-mono)}
+.kpi-value{font-size:28px;font-weight:700;line-height:1;margin-bottom:8px;letter-spacing:-0.5px}
+.kpi-value.amber{color:var(--amber)}
+.kpi-value.red{color:var(--red)}
+.kpi-value.green{color:var(--green)}
+.kpi-value.white{color:var(--white)}
+
+.kpi-delta{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.kpi-delta.up{color:var(--green)}
+.kpi-delta.down{color:var(--red)}
+.kpi-delta.neutral{color:var(--ice-dim)}
+
+.kpi-sublabel{font-size:11px;color:var(--ice-dim);margin-top:4px}
+.kpi-drill{
+  position:absolute;top:12px;right:12px;
+  font-size:10px;color:var(--text-muted);font-family:var(--font-mono);
+  opacity:0;transition:opacity 0.2s;
+}
+.kpi-card:hover .kpi-drill{opacity:1}
+
+/* ── Charts Grid ───────────────────────────────────────────── */
+.charts-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:20px}
+.charts-grid.cols-3{grid-template-columns:repeat(3,1fr)}
+.chart-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:20px;
+  cursor:pointer;transition:border-color 0.2s;
+}
+.chart-card:hover{border-color:var(--border2)}
+.chart-card.wide{grid-column:span 2}
+.chart-title{font-size:12px;font-weight:700;letter-spacing:0.5px;color:var(--ice);margin-bottom:4px;text-transform:uppercase;font-family:var(--font-mono)}
+.chart-sub{font-size:11px;color:var(--text-muted);margin-bottom:16px}
+.chart-wrap{position:relative;height:200px}
+.chart-wrap.tall{height:260px}
+
+/* ── Funnel Bar ──────────────────────────────────────────── */
+.funnel{display:flex;flex-direction:column;gap:8px}
+.funnel-row{display:flex;align-items:center;gap:12px}
+.funnel-label{font-size:11px;color:var(--ice-dim);width:100px;flex-shrink:0;font-family:var(--font-mono);text-transform:uppercase}
+.funnel-bar-wrap{flex:1;height:28px;background:var(--surface2);border-radius:4px;overflow:hidden;position:relative}
+.funnel-bar{height:100%;border-radius:4px;transition:width 1s cubic-bezier(.4,0,.2,1);display:flex;align-items:center;padding:0 10px}
+.funnel-bar-val{font-size:11px;font-weight:700;color:#000;font-family:var(--font-mono)}
+.funnel-pct{font-size:11px;color:var(--ice-dim);width:40px;text-align:right;font-family:var(--font-mono)}
+.funnel-drop{font-size:10px;color:var(--red);width:60px;text-align:right;font-family:var(--font-mono)}
+
+/* ── City Table ──────────────────────────────────────────── */
+.data-table{width:100%;border-collapse:collapse}
+.data-table th{
+  font-size:10px;font-family:var(--font-mono);font-weight:700;
+  text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);
+  padding:8px 12px;border-bottom:1px solid var(--border);text-align:left;
+}
+.data-table td{
+  padding:10px 12px;border-bottom:1px solid var(--border);
+  font-size:13px;color:var(--ice);
+}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:var(--surface2)}
+.data-table tr{transition:background 0.15s}
+.data-table .mono{font-family:var(--font-mono);font-size:12px}
+.pill{
+  display:inline-block;padding:2px 8px;border-radius:20px;
+  font-size:10px;font-weight:700;font-family:var(--font-mono);
+}
+.pill.red{background:var(--red-glow);color:var(--red);border:1px solid var(--red-dim)}
+.pill.green{background:var(--green-glow);color:var(--green);border:1px solid var(--green-dim)}
+.pill.amber{background:var(--amber-glow);color:var(--amber);border:1px solid var(--amber-dim)}
+.pill.blue{background:var(--blue-glow);color:var(--blue);border:1px solid rgba(78,142,247,0.3)}
+
+/* ── Progress Bar ─────────────────────────────────────────── */
+.mini-bar{height:4px;background:var(--surface2);border-radius:2px;overflow:hidden;margin-top:4px}
+.mini-bar-fill{height:100%;border-radius:2px;transition:width 1s cubic-bezier(.4,0,.2,1)}
+
+/* ── AI Diagnosis Panel ────────────────────────────────────── */
+.ai-panel{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:20px;margin-bottom:20px;
+}
+.ai-panel-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:16px;
+}
+.ai-label{
+  display:flex;align-items:center;gap:8px;
+  font-size:11px;font-weight:700;letter-spacing:1.5px;
+  text-transform:uppercase;font-family:var(--font-mono);color:var(--amber);
+}
+.ai-icon{font-size:16px}
+.ai-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+
+.insight-card{
+  border-radius:var(--radius-sm);padding:14px 16px;
+  cursor:pointer;transition:all 0.2s;border:1px solid transparent;
+}
+.insight-card:hover{transform:translateY(-2px);box-shadow:0 4px 20px rgba(0,0,0,0.4)}
+.insight-card.urgent{background:rgba(224,74,53,0.08);border-color:rgba(224,74,53,0.25)}
+.insight-card.urgent:hover{border-color:var(--red)}
+.insight-card.watch{background:rgba(245,184,65,0.06);border-color:rgba(245,184,65,0.2)}
+.insight-card.watch:hover{border-color:var(--amber)}
+.insight-card.ok{background:rgba(61,214,140,0.05);border-color:rgba(61,214,140,0.15)}
+.insight-card.ok:hover{border-color:var(--green)}
+
+.insight-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.insight-badge{
+  font-size:9px;font-weight:700;letter-spacing:1.5px;
+  font-family:var(--font-mono);text-transform:uppercase;
+  padding:2px 7px;border-radius:3px;
+}
+.insight-badge.urgent{background:var(--red-dim);color:var(--red)}
+.insight-badge.watch{background:rgba(245,184,65,0.15);color:var(--amber)}
+.insight-badge.ok{background:var(--green-dim);color:var(--green)}
+.insight-title{font-size:13px;font-weight:700;color:var(--white);margin-bottom:6px}
+.insight-body{font-size:12px;color:var(--ice-dim);line-height:1.6}
+.insight-action{
+  margin-top:10px;font-size:11px;font-weight:600;
+  font-family:var(--font-mono);display:flex;align-items:center;gap:5px;
+}
+.insight-action.urgent{color:var(--red)}
+.insight-action.watch{color:var(--amber)}
+.insight-action.ok{color:var(--green)}
+.insight-drill{font-size:10px;color:var(--text-muted);margin-top:6px;font-family:var(--font-mono)}
+
+/* ── Horizontal Divider ────────────────────────────────────── */
+.divider{border:none;border-top:1px solid var(--border);margin:24px 0}
+.segment-header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.segment-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.segment-dot.online{background:var(--blue)}
+.segment-dot.offline{background:var(--amber)}
+.segment-dot.partner{background:var(--green)}
+.segment-dot.ops{background:var(--ice)}
+.segment-name{font-size:13px;font-weight:700;color:var(--white)}
+.segment-desc{font-size:11px;color:var(--ice-dim);font-family:var(--font-mono)}
+
+/* ── Modal ────────────────────────────────────────────────── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,0.75);
+  z-index:1000;display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity 0.25s;
+  backdrop-filter:blur(4px);
+}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:14px;width:min(860px,95vw);max-height:85vh;
+  overflow:hidden;display:flex;flex-direction:column;
+  box-shadow:0 24px 80px rgba(0,0,0,0.7);
+  transform:translateY(20px) scale(0.97);
+  transition:transform 0.25s;
+}
+.modal-overlay.open .modal{transform:translateY(0) scale(1)}
+.modal-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 24px;border-bottom:1px solid var(--border);
+}
+.modal-title{font-size:15px;font-weight:700}
+.modal-meta{font-size:11px;font-family:var(--font-mono);color:var(--ice-dim)}
+.modal-close{
+  width:30px;height:30px;border-radius:50%;border:1px solid var(--border2);
+  background:transparent;color:var(--ice-dim);cursor:pointer;
+  font-size:16px;display:flex;align-items:center;justify-content:center;
+  transition:all 0.2s;
+}
+.modal-close:hover{border-color:var(--red);color:var(--red)}
+.modal-body{padding:24px;overflow-y:auto}
+.modal-section{margin-bottom:24px}
+.modal-section-title{
+  font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--text-muted);font-family:var(--font-mono);margin-bottom:12px;
+}
+.evidence-row{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:10px 0;border-bottom:1px solid var(--border);
+}
+.evidence-row:last-child{border-bottom:none}
+.evidence-icon{font-size:16px;flex-shrink:0;margin-top:1px}
+.evidence-text{font-size:13px;color:var(--ice);line-height:1.5}
+.evidence-meta{font-size:11px;color:var(--ice-dim);margin-top:2px;font-family:var(--font-mono)}
+
+/* ── Import Modal ─────────────────────────────────────────── */
+.import-area{
+  border:2px dashed var(--border2);border-radius:var(--radius);
+  padding:32px;text-align:center;cursor:pointer;transition:border-color 0.2s;
+  margin-bottom:16px;
+}
+.import-area:hover{border-color:var(--amber)}
+.import-icon{font-size:32px;margin-bottom:8px}
+.import-label{font-size:13px;color:var(--ice-dim);margin-bottom:4px}
+.import-hint{font-size:11px;color:var(--text-muted);font-family:var(--font-mono)}
+textarea.import-json{
+  width:100%;height:180px;background:var(--surface2);border:1px solid var(--border2);
+  border-radius:var(--radius-sm);color:var(--ice);font-family:var(--font-mono);
+  font-size:12px;padding:12px;resize:none;outline:none;
+}
+textarea.import-json:focus{border-color:var(--amber)}
+
+/* ── Sparkline (inline svg) ───────────────────────────────── */
+.sparkline{display:inline-block;vertical-align:middle}
+
+/* ── Gauge ────────────────────────────────────────────────── */
+.gauge-wrap{display:flex;flex-direction:column;align-items:center;gap:4px}
+.gauge-val{font-size:20px;font-weight:700}
+.gauge-sub{font-size:10px;color:var(--ice-dim);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:1px}
+
+/* ── Status indicator ─────────────────────────────────────── */
+.status-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)}
+.status-row:last-child{border-bottom:none}
+.status-label{font-size:12px;color:var(--ice)}
+.status-val{font-size:12px;font-family:var(--font-mono);font-weight:600}
+
+/* ── Channel Row ──────────────────────────────────────────── */
+.channel-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.channel-row:last-child{border-bottom:none}
+.channel-icon{font-size:16px;width:28px;text-align:center}
+.channel-name{font-size:12px;color:var(--white);flex:1}
+.channel-val{font-size:12px;font-family:var(--font-mono);color:var(--ice-dim)}
+.channel-bar-wrap{width:80px;height:4px;background:var(--surface2);border-radius:2px;overflow:hidden}
+.channel-bar{height:100%;border-radius:2px}
+
+/* ── Dept Health Row ──────────────────────────────────────────── */
+.dept-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px}
+.dept-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px}
+.dept-name{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--ice-dim);font-family:var(--font-mono);margin-bottom:12px}
+.dept-status{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.dept-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.dept-headline{font-size:13px;font-weight:700;color:var(--white)}
+.dept-stats{display:flex;flex-direction:column;gap:6px}
+.dept-stat{display:flex;justify-content:space-between;align-items:center;font-size:12px}
+.dept-stat-label{color:var(--ice-dim);font-family:var(--font-mono)}
+.dept-stat-val{font-weight:700;font-family:var(--font-mono)}
+
+/* ── Actions List ─────────────────────────────────────────────── */
+.actions-list{display:flex;flex-direction:column;gap:8px}
+.action-row{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-radius:var(--radius-sm);background:var(--surface2);border:1px solid var(--border)}
+.action-num{font-size:11px;font-weight:700;font-family:var(--font-mono);color:var(--amber);width:18px;flex-shrink:0;padding-top:1px}
+.action-text{font-size:13px;color:var(--ice);flex:1}
+.action-owner{font-size:10px;font-family:var(--font-mono);color:var(--text-muted);margin-top:3px}
+.action-badge{font-size:9px;font-weight:700;font-family:var(--font-mono);padding:2px 7px;border-radius:3px;margin-left:6px;flex-shrink:0}
+.action-badge.urgent{background:var(--red-dim);color:var(--red)}
+.action-badge.watch{background:rgba(245,184,65,0.15);color:var(--amber)}
+
+/* ── Responsive ────────────────────────────────────────────── */
+@media(max-width:900px){
+  .charts-grid{grid-template-columns:1fr}
+  .chart-card.wide{grid-column:span 1}
+  .ai-grid{grid-template-columns:1fr}
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .dept-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ══ HEADER ══════════════════════════════════════════════════════ -->
+<header class="header">
+  <div class="logo">
+    <div class="logo-mark">He</div>
+    <div>
+      <div class="logo-name">Helium Air</div>
+      <div class="logo-sub">Founder Command Centre</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="week-badge">
+      <span class="live-dot"></span>
+      Week 26 &nbsp;·&nbsp; Jun 23–29, 2026
+    </div>
+    <button class="btn btn-outline" onclick="openImport()">⬆ Import Data</button>
+    <button class="btn btn-amber" onclick="runDiagnosis()">⚡ Run Diagnosis</button>
+  </div>
+</header>
+
+<!-- ══ TAB NAV ═════════════════════════════════════════════════════ -->
+<nav class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab('overview',this)">
+    <span class="tab-icon">🏠</span> Overview
+  </button>
+  <button class="tab-btn" onclick="switchTab('marketing',this)">
+    <span class="tab-icon">📣</span> Marketing
+    <span class="tab-badge">2</span>
+  </button>
+  <button class="tab-btn" onclick="switchTab('sales',this)">
+    <span class="tab-icon">💰</span> Sales
+    <span class="tab-badge">3</span>
+  </button>
+  <button class="tab-btn" onclick="switchTab('ops',this)">
+    <span class="tab-icon">⚙️</span> Operations
+    <span class="tab-badge">1</span>
+  </button>
+</nav>
+
+<!-- ══ MAIN ════════════════════════════════════════════════════════ -->
+<main class="main">
+
+<!-- ════════════════════════════════════════════════════════════════
+     OVERVIEW TAB
+═════════════════════════════════════════════════════════════════ -->
+<div id="tab-overview" class="tab-content active">
+
+  <!-- Cross-dept AI alerts -->
+  <div class="ai-panel">
+    <div class="ai-panel-header">
+      <div class="ai-label"><span class="ai-icon">🧠</span> AI Diagnosis — WK26 Business Pulse</div>
+      <span style="font-size:11px;color:var(--text-muted);font-family:var(--font-mono)">6 of 14 flags triggered · Jun 23–29</span>
+    </div>
+    <div class="ai-grid">
+      <div class="insight-card urgent" onclick="switchTab('marketing',document.querySelectorAll('.tab-btn')[1]);openInsight('m1')">
+        <div class="insight-header"><span class="insight-badge urgent">🔴 Marketing</span></div>
+        <div class="insight-title">Meta ROAS collapsed — creatives fatigued</div>
+        <div class="insight-body">ROAS 1.8× (was 2.9×). Spend up ₹18K, leads down 23. Same 2 ads running 19 days. CPL hit ₹1,348 vs ₹840 target.</div>
+        <div class="insight-action urgent">→ Refresh creatives by Wed</div>
+        <div class="insight-drill">Click for evidence ↗</div>
+      </div>
+      <div class="insight-card urgent" onclick="switchTab('sales',document.querySelectorAll('.tab-btn')[2]);openInsight('s2')">
+        <div class="insight-header"><span class="insight-badge urgent">🔴 Sales</span></div>
+        <div class="insight-title">Call→close dropped 58% → 17% in one week</div>
+        <div class="insight-body">131 calls, only 22 online orders. 4 stalled deals worth ₹73,960 going cold. Reps not logging next steps in CRM.</div>
+        <div class="insight-action urgent">→ Review call recordings today</div>
+        <div class="insight-drill">Click for evidence ↗</div>
+      </div>
+      <div class="insight-card watch" onclick="switchTab('ops',document.querySelectorAll('.tab-btn')[3]);openInsight('o1')">
+        <div class="insight-header"><span class="insight-badge watch">🟡 Operations</span></div>
+        <div class="insight-title">Jaipur install TAT at 5.2d — SLA breach</div>
+        <div class="insight-body">3-day SLA broken. 2 of 3 technicians on leave. 6 pending installs. 1 escalation ticket already opened by customer.</div>
+        <div class="insight-action watch">→ Deploy Delhi tech to Jaipur</div>
+        <div class="insight-drill">Click for evidence ↗</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top-line KPIs -->
+  <div class="section-title"><div class="section-label">WK26 Business Metrics</div></div>
+  <div class="kpi-grid">
+    <div class="kpi-card warn" onclick="switchTab('sales',document.querySelectorAll('.tab-btn')[2])">
+      <div class="kpi-label">Weekly GMV</div>
+      <div class="kpi-value amber">₹7.18L</div>
+      <div class="kpi-delta down">▼ 8.4% vs WK25 (₹7.84L)</div>
+      <div class="kpi-sublabel">Cumulative: ₹41.2L</div>
+    </div>
+    <div class="kpi-card warn" onclick="switchTab('sales',document.querySelectorAll('.tab-btn')[2])">
+      <div class="kpi-label">Units Sold</div>
+      <div class="kpi-value amber">38</div>
+      <div class="kpi-delta down">▼ 7.3% vs WK25 (41)</div>
+      <div class="kpi-sublabel">Online: 22 · Partner: 7 · Offline: 9</div>
+    </div>
+    <div class="kpi-card urgent" onclick="switchTab('marketing',document.querySelectorAll('.tab-btn')[1])">
+      <div class="kpi-label">Total Ad Spend</div>
+      <div class="kpi-value red">₹1.12L</div>
+      <div class="kpi-delta down">▲ 19% · ROAS only 1.8×</div>
+      <div class="kpi-sublabel">Budget: ₹1.2L / week</div>
+    </div>
+    <div class="kpi-card warn" onclick="switchTab('sales',document.querySelectorAll('.tab-btn')[2])">
+      <div class="kpi-label">Active Pipeline</div>
+      <div class="kpi-value amber">₹4.80L</div>
+      <div class="kpi-delta down">▼ 14% vs WK25 (₹5.58L)</div>
+      <div class="kpi-sublabel">4 stalled deals need action</div>
+    </div>
+    <div class="kpi-card good" onclick="switchTab('ops',document.querySelectorAll('.tab-btn')[3])">
+      <div class="kpi-label">CSAT Score</div>
+      <div class="kpi-value green">4.2 / 5</div>
+      <div class="kpi-delta up">▲ 0.1 vs WK25</div>
+      <div class="kpi-sublabel">143 cumulative buyers</div>
+    </div>
+    <div class="kpi-card good" onclick="switchTab('ops',document.querySelectorAll('.tab-btn')[3])">
+      <div class="kpi-label">NPS Score</div>
+      <div class="kpi-value green">44</div>
+      <div class="kpi-delta up">▲ 3 vs WK25 (41)</div>
+      <div class="kpi-sublabel">App DAU: 89 · Inv: 142</div>
+    </div>
+  </div>
+
+  <!-- Trend charts -->
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">GMV Trend — WK13 to WK26</div>
+      <div class="chart-sub">Weekly revenue (₹). Peak WK25: ₹7.84L. WK26 dip on ROAS collapse.</div>
+      <div class="chart-wrap tall">
+        <canvas id="chart-ov-gmv"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Units Sold by Channel — WK13 to WK26</div>
+      <div class="chart-sub">Online · Partner · Offline. Stacked weekly.</div>
+      <div class="chart-wrap tall">
+        <canvas id="chart-ov-units"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Department health -->
+  <div class="section-title" style="margin-top:4px"><div class="section-label">Department Health — WK26</div></div>
+  <div class="dept-grid">
+    <div class="dept-card" style="border-color:rgba(224,74,53,0.35);background:linear-gradient(135deg,var(--surface) 60%,var(--red-glow))">
+      <div class="dept-name">📣 Marketing</div>
+      <div class="dept-status">
+        <div class="dept-dot" style="background:var(--red)"></div>
+        <div class="dept-headline">2 urgent flags</div>
+      </div>
+      <div class="dept-stats">
+        <div class="dept-stat"><span class="dept-stat-label">Meta ROAS</span><span class="dept-stat-val" style="color:var(--red)">1.8× ▼</span></div>
+        <div class="dept-stat"><span class="dept-stat-label">Cost per Lead</span><span class="dept-stat-val" style="color:var(--red)">₹1,340</span></div>
+        <div class="dept-stat"><span class="dept-stat-label">Walk-ins</span><span class="dept-stat-val" style="color:var(--green)">218 ▲</span></div>
+        <div class="dept-stat"><span class="dept-stat-label">Leads</span><span class="dept-stat-val" style="color:var(--amber)">84 ▼</span></div>
+      </div>
+    </div>
+    <div class="dept-card" style="border-color:rgba(224,74,53,0.35);background:linear-gradient(135deg,var(--surface) 60%,var(--red-glow))">
+      <div class="dept-name">💰 Sales</div>
+      <div class="dept-status">
+        <div class="dept-dot" style="background:var(--red)"></div>
+        <div class="dept-headline">2 urgent flags</div>
+      </div>
+      <div class="dept-stats">
+        <div class="dept-stat"><span class="dept-stat-label">Online Units</span><span class="dept-stat-val" style="color:var(--amber)">22</span></div>
+        <div class="dept-stat"><span class="dept-stat-label">Call→Close %</span><span class="dept-stat-val" style="color:var(--red)">17% ▼</span></div>
+        <div class="dept-stat"><span class="dept-stat-label">Partner Orders</span><span class="dept-stat-val" style="color:var(--amber)">7 ▼</span></div>
+        <div class="dept-stat"><span class="dept-stat-label">Stalled Deals</span><span class="dept-stat-val" style="color:var(--red)">4 (₹74K)</span></div>
+      </div>
+    </div>
+    <div class="dept-card" style="border-color:rgba(245,184,65,0.3);background:linear-gradient(135deg,var(--surface) 60%,var(--amber-faint))">
+      <div class="dept-name">⚙️ Operations</div>
+      <div class="dept-status">
+        <div class="dept-dot" style="background:var(--amber)"></div>
+        <div class="dept-headline">1 watch item</div>
+      </div>
+      <div class="dept-stats">
+        <div class="dept-stat"><span class="dept-stat-label">Install TAT</span><span class="dept-stat-val" style="color:var(--amber)">3.8d ▼</span></div>
+        <div class="dept-stat"><span class="dept-stat-label">Install Done</span><span class="dept-stat-val" style="color:var(--amber)">22 / 30</span></div>
+        <div class="dept-stat"><span class="dept-stat-label">CSAT</span><span class="dept-stat-val" style="color:var(--green)">4.2/5 ▲</span></div>
+        <div class="dept-stat"><span class="dept-stat-label">Escalations</span><span class="dept-stat-val" style="color:var(--amber)">3</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Actions this week -->
+  <div class="section-title"><div class="section-label">Actions This Week — Founder Priority</div></div>
+  <div class="actions-list" style="margin-bottom:24px">
+    <div class="action-row">
+      <div class="action-num">1</div>
+      <div>
+        <div class="action-text">Brief designer on 3 new Meta creatives (UGC testimonial, summer heat hook, ₹30/day saving angle). Pause ads running >14 days. <span class="action-badge urgent">URGENT</span></div>
+        <div class="action-owner">Owner: Marketing Lead · Deadline: Today</div>
+      </div>
+    </div>
+    <div class="action-row">
+      <div class="action-num">2</div>
+      <div>
+        <div class="action-text">Listen to 5 call recordings — find where objections arise. Add mandatory "next step" field to CRM before any call is marked complete. <span class="action-badge urgent">URGENT</span></div>
+        <div class="action-owner">Owner: Sales Lead · Deadline: Today</div>
+      </div>
+    </div>
+    <div class="action-row">
+      <div class="action-num">3</div>
+      <div>
+        <div class="action-text">Deploy 1 Delhi technician to Jaipur for the week. Proactively call all 6 pending Jaipur customers with revised install dates. <span class="action-badge watch">WATCH</span></div>
+        <div class="action-owner">Owner: Ops Lead · Deadline: Tomorrow</div>
+      </div>
+    </div>
+    <div class="action-row">
+      <div class="action-num">4</div>
+      <div>
+        <div class="action-text">Follow up personally on 4 stalled deals (Rahul M., Swati K., Priya S., Ankit V.). Total ₹73,960 at risk. Each has been cold >14 days.</div>
+        <div class="action-owner">Owner: Sales Lead · Deadline: This week</div>
+      </div>
+    </div>
+    <div class="action-row">
+      <div class="action-num">5</div>
+      <div>
+        <div class="action-text">Call top 3 Jaipur partners — 21 demos, 0 sales. Identify pricing objection or training gap. Consider Bajaj Finserv EMI tie-up for Rajasthan market.</div>
+        <div class="action-owner">Owner: Sales Lead + Founder · Deadline: This week</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /overview -->
+
+
+<!-- ════════════════════════════════════════════════════════════════
+     MARKETING TAB
+═════════════════════════════════════════════════════════════════ -->
+<div id="tab-marketing" class="tab-content">
+
+  <!-- AI Diagnosis -->
+  <div class="ai-panel">
+    <div class="ai-panel-header">
+      <div class="ai-label"><span class="ai-icon">🧠</span> AI Diagnosis — Marketing</div>
+      <span style="font-size:11px;color:var(--text-muted);font-family:var(--font-mono)">WK26 vs WK25</span>
+    </div>
+    <div class="ai-grid">
+      <div class="insight-card urgent" onclick="openInsight('m1')">
+        <div class="insight-header">
+          <span class="insight-badge urgent">🔴 Urgent</span>
+        </div>
+        <div class="insight-title">Meta ROAS dropped 38% WoW</div>
+        <div class="insight-body">Spend ↑₹18K but leads dropped 22 units. CPL jumped from ₹840 → ₹1,340. Likely creative fatigue — same 2 ads running 19 days.</div>
+        <div class="insight-action urgent">→ Refresh creatives by Wed</div>
+        <div class="insight-drill">Click for evidence ↗</div>
+      </div>
+      <div class="insight-card watch" onclick="openInsight('m2')">
+        <div class="insight-header">
+          <span class="insight-badge watch">🟡 Watch</span>
+        </div>
+        <div class="insight-title">Jaipur offline demos ↑3× but 0 conversions</div>
+        <div class="insight-body">City driving 28% of demo volume but contributing 0% to offline revenue this week. Either pricing objection or partner training gap.</div>
+        <div class="insight-action watch">→ Call Jaipur partners today</div>
+        <div class="insight-drill">Click for evidence ↗</div>
+      </div>
+      <div class="insight-card ok" onclick="openInsight('m3')">
+        <div class="insight-header">
+          <span class="insight-badge ok">🟢 On Track</span>
+        </div>
+        <div class="insight-title">Organic traffic +18% — press coverage working</div>
+        <div class="insight-body">Direct + referral traffic up strongly post April funding news. Inc42 & ET articles still sending qualified visitors. Low CAC channel — nurture it.</div>
+        <div class="insight-action ok">→ Publish 1 blog post this week</div>
+        <div class="insight-drill">Click for evidence ↗</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ONLINE SEGMENT -->
+  <div class="segment-header">
+    <div class="segment-dot online"></div>
+    <div>
+      <div class="segment-name">Online Marketing</div>
+      <div class="segment-desc">Paid · Organic · Social · Email</div>
+    </div>
+  </div>
+
+  <!-- KPIs Online -->
+  <div class="kpi-grid">
+    <div class="kpi-card urgent" onclick="openInsight('m1')">
+      <div class="kpi-label">Meta ROAS</div>
+      <div class="kpi-value red">1.8×</div>
+      <div class="kpi-delta down">▼ 38% vs WK25 (2.9×)</div>
+      <div class="kpi-sublabel">Target: 3.5×</div>
+      <span class="kpi-drill">drill ↗</span>
+    </div>
+    <div class="kpi-card urgent" onclick="openInsight('m_cpl')">
+      <div class="kpi-label">Cost per Lead</div>
+      <div class="kpi-value red">₹1,340</div>
+      <div class="kpi-delta down">▼ 59% vs WK25 (₹840)</div>
+      <div class="kpi-sublabel">Target: ≤₹900</div>
+      <span class="kpi-drill">drill ↗</span>
+    </div>
+    <div class="kpi-card warn" onclick="openInsight('m_spend')">
+      <div class="kpi-label">Total Ad Spend</div>
+      <div class="kpi-value amber">₹1.12L</div>
+      <div class="kpi-delta up">▲ 19% vs WK25</div>
+      <div class="kpi-sublabel">Budget: ₹1.2L / week</div>
+      <span class="kpi-drill">drill ↗</span>
+    </div>
+    <div class="kpi-card warn" onclick="openInsight('m_leads')">
+      <div class="kpi-label">Leads Captured</div>
+      <div class="kpi-value amber">84</div>
+      <div class="kpi-delta down">▼ 21% vs WK25 (107)</div>
+      <div class="kpi-sublabel">Pre-books: 31 | Signups: 53</div>
+      <span class="kpi-drill">drill ↗</span>
+    </div>
+    <div class="kpi-card" onclick="openInsight('m_traffic')">
+      <div class="kpi-label">Website Visits</div>
+      <div class="kpi-value white">4,820</div>
+      <div class="kpi-delta up">▲ 8% vs WK25</div>
+      <div class="kpi-sublabel">Bounce rate: 61%</div>
+      <span class="kpi-drill">drill ↗</span>
+    </div>
+    <div class="kpi-card good" onclick="openInsight('m_cvr')">
+      <div class="kpi-label">Lead Conv. Rate</div>
+      <div class="kpi-value green">1.74%</div>
+      <div class="kpi-delta down">▼ 27% vs WK25 (2.4%)</div>
+      <div class="kpi-sublabel">Target: 2.5%</div>
+      <span class="kpi-drill">drill ↗</span>
+    </div>
+    <div class="kpi-card" onclick="openInsight('m_ctr')">
+      <div class="kpi-label">Avg CTR (Paid)</div>
+      <div class="kpi-value white">1.2%</div>
+      <div class="kpi-delta down">▼ 18% vs WK25 (1.47%)</div>
+      <div class="kpi-sublabel">Industry avg: 1.1%</div>
+      <span class="kpi-drill">drill ↗</span>
+    </div>
+    <div class="kpi-card good">
+      <div class="kpi-label">Email Open Rate</div>
+      <div class="kpi-value green">34%</div>
+      <div class="kpi-delta up">▲ 6% vs WK25</div>
+      <div class="kpi-sublabel">List: 1,240 subscribers</div>
+    </div>
+  </div>
+
+  <!-- Charts Row 1 -->
+  <div class="charts-grid">
+    <div class="chart-card wide" onclick="openInsight('m_leads')">
+      <div class="chart-title">Ad Spend vs Leads Captured — 6 Week Trend</div>
+      <div class="chart-sub">Compare weekly spend efficiency</div>
+      <div class="chart-wrap">
+        <canvas id="chart-spend-leads"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="charts-grid cols-3">
+    <div class="chart-card" onclick="openInsight('m_channels')">
+      <div class="chart-title">Traffic by Channel</div>
+      <div class="chart-sub">WK26 source breakdown</div>
+      <div class="chart-wrap">
+        <canvas id="chart-channels"></canvas>
+      </div>
+    </div>
+    <div class="chart-card" onclick="openInsight('m_funnel_online')">
+      <div class="chart-title">Online Acquisition Funnel</div>
+      <div class="chart-sub">Impression → Pre-book</div>
+      <div class="chart-wrap" style="height:220px;display:flex;align-items:center">
+        <div class="funnel" style="width:100%;padding:0 8px" id="funnel-online"></div>
+      </div>
+    </div>
+    <div class="chart-card" onclick="openInsight('m1')">
+      <div class="chart-title">ROAS Trend (Meta)</div>
+      <div class="chart-sub">WK21–WK26</div>
+      <div class="chart-wrap">
+        <canvas id="chart-roas"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Channel breakdown table -->
+  <div class="chart-card" style="margin-bottom:20px">
+    <div class="chart-title">Channel Performance Matrix — WK26</div>
+    <div class="chart-sub">Click any row for full drill-down</div>
+    <table class="data-table">
+      <thead><tr>
+        <th>Channel</th><th>Spend</th><th>Impressions</th><th>Clicks</th><th>CTR</th><th>Leads</th><th>CPL</th><th>ROAS</th><th>WoW</th>
+      </tr></thead>
+      <tbody>
+        <tr onclick="openInsight('m1')" style="cursor:pointer">
+          <td>📘 Meta Ads</td>
+          <td class="mono">₹62,000</td><td class="mono">4,10,000</td><td class="mono">4,920</td>
+          <td class="mono">1.2%</td><td class="mono">46</td><td class="mono">₹1,348</td>
+          <td class="mono"><span class="pill red">1.8×</span></td>
+          <td><span class="pill red">▼38%</span></td>
+        </tr>
+        <tr onclick="openInsight('m_google')">
+          <td>🔍 Google Ads</td>
+          <td class="mono">₹38,000</td><td class="mono">1,85,000</td><td class="mono">3,240</td>
+          <td class="mono">1.75%</td><td class="mono">28</td><td class="mono">₹1,357</td>
+          <td class="mono"><span class="pill amber">2.3×</span></td>
+          <td><span class="pill amber">▼12%</span></td>
+        </tr>
+        <tr>
+          <td>📸 Instagram Org.</td>
+          <td class="mono">—</td><td class="mono">62,000</td><td class="mono">1,240</td>
+          <td class="mono">2.0%</td><td class="mono">6</td><td class="mono">₹0</td>
+          <td class="mono"><span class="pill green">∞</span></td>
+          <td><span class="pill green">▲22%</span></td>
+        </tr>
+        <tr>
+          <td>🌐 Organic / Direct</td>
+          <td class="mono">—</td><td class="mono">—</td><td class="mono">—</td>
+          <td class="mono">—</td><td class="mono">4</td><td class="mono">₹0</td>
+          <td class="mono"><span class="pill green">∞</span></td>
+          <td><span class="pill green">▲18%</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <hr class="divider">
+
+  <!-- OFFLINE SEGMENT -->
+  <div class="segment-header">
+    <div class="segment-dot offline"></div>
+    <div>
+      <div class="segment-name">Offline Marketing</div>
+      <div class="segment-desc">Store walk-ins · Demos · City performance</div>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card" onclick="openInsight('m_walkins')">
+      <div class="kpi-label">Total Walk-ins</div>
+      <div class="kpi-value white">218</div>
+      <div class="kpi-delta up">▲ 14% vs WK25</div>
+      <div class="kpi-sublabel">Across 14 stores / 6 cities</div>
+      <span class="kpi-drill">drill ↗</span>
+    </div>
+    <div class="kpi-card" onclick="openInsight('m_demos')">
+      <div class="kpi-label">Demos Conducted</div>
+      <div class="kpi-value white">76</div>
+      <div class="kpi-delta up">▲ 9% vs WK25</div>
+      <div class="kpi-sublabel">Demo rate: 34.9% of walk-ins</div>
+      <span class="kpi-drill">drill ↗</span>
+    </div>
+    <div class="kpi-card urgent" onclick="openInsight('m2')">
+      <div class="kpi-label">Demo → Purchase</div>
+      <div class="kpi-value red">11.8%</div>
+      <div class="kpi-delta down">▼ 40% vs WK25 (19.7%)</div>
+      <div class="kpi-sublabel">Target: 20%+</div>
+      <span class="kpi-drill">drill ↗</span>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Offline Units Sold</div>
+      <div class="kpi-value white">9</div>
+      <div class="kpi-delta down">▼ 18% vs WK25 (11)</div>
+      <div class="kpi-sublabel">₹1.66L revenue this week</div>
+    </div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-card" onclick="openInsight('m_walkins')">
+      <div class="chart-title">Walk-ins by City — WK25 vs WK26</div>
+      <div class="chart-sub">City-level foot traffic trend</div>
+      <div class="chart-wrap">
+        <canvas id="chart-city-walkins"></canvas>
+      </div>
+    </div>
+    <div class="chart-card" onclick="openInsight('m2')">
+      <div class="chart-title">Demo → Conversion Rate by City</div>
+      <div class="chart-sub">Anomaly: Jaipur high demos, zero sales</div>
+      <div class="chart-wrap">
+        <canvas id="chart-city-conv"></canvas>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /marketing -->
+
+
+<!-- ════════════════════════════════════════════════════════════════
+     SALES TAB
+═════════════════════════════════════════════════════════════════ -->
+<div id="tab-sales" class="tab-content">
+
+  <!-- AI Diagnosis -->
+  <div class="ai-panel">
+    <div class="ai-panel-header">
+      <div class="ai-label"><span class="ai-icon">🧠</span> AI Diagnosis — Sales</div>
+      <span style="font-size:11px;color:var(--text-muted);font-family:var(--font-mono)">WK26 vs WK25</span>
+    </div>
+    <div class="ai-grid">
+      <div class="insight-card urgent" onclick="openInsight('s1')">
+        <div class="insight-header"><span class="insight-badge urgent">🔴 Urgent</span></div>
+        <div class="insight-title">4 pipeline deals stuck >14 days</div>
+        <div class="insight-body">₹74,000 in potential revenue frozen. Last contact 8–18 days ago. At risk of going cold. Founder or senior SDR must personally reach out.</div>
+        <div class="insight-action urgent">→ Call all 4 today</div>
+        <div class="insight-drill">Click for deal names ↗</div>
+      </div>
+      <div class="insight-card urgent" onclick="openInsight('s2')">
+        <div class="insight-header"><span class="insight-badge urgent">🔴 Urgent</span></div>
+        <div class="insight-title">Call → Demo rate at 36% (was 58%)</div>
+        <div class="insight-body">Out of 47 calls this week, only 17 progressed to demo. 30 calls with no follow-through. Either scheduling friction or ICP mismatch in leads.</div>
+        <div class="insight-action urgent">→ Review call recordings by Thu</div>
+        <div class="insight-drill">Click for evidence ↗</div>
+      </div>
+      <div class="insight-card watch" onclick="openInsight('s3')">
+        <div class="insight-header"><span class="insight-badge watch">🟡 Watch</span></div>
+        <div class="insight-title">Channel partner orders flat 3 weeks</div>
+        <div class="insight-body">Partners in Delhi & Jodhpur have not placed orders since WK23. Possible inventory surplus or competing brands gaining ground. Check-in call needed.</div>
+        <div class="insight-action watch">→ Partner check-in this week</div>
+        <div class="insight-drill">Click for partner data ↗</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full funnel KPIs -->
+  <div class="section-title">
+    <div class="section-label">Conversion Funnel — All Channels</div>
+  </div>
+
+  <div class="chart-card" style="margin-bottom:20px" onclick="openInsight('s_funnel')">
+    <div class="chart-title">End-to-End Sales Funnel — WK26</div>
+    <div class="chart-sub">Lead to closed deal — where are you losing?</div>
+    <div id="funnel-sales" style="padding:16px 8px"></div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card" onclick="openInsight('s_leads')">
+      <div class="kpi-label">Total Leads</div>
+      <div class="kpi-value white">84</div>
+      <div class="kpi-delta down">▼ 21% vs WK25</div>
+      <span class="kpi-drill">drill ↗</span>
+    </div>
+    <div class="kpi-card" onclick="openInsight('s_calls')">
+      <div class="kpi-label">Calls Booked</div>
+      <div class="kpi-value white">54</div>
+      <div class="kpi-delta neutral">→ Lead → Call: 64%</div>
+      <div class="kpi-sublabel">Calls completed: 47</div>
+      <span class="kpi-drill">drill ↗</span>
+    </div>
+    <div class="kpi-card urgent" onclick="openInsight('s2')">
+      <div class="kpi-label">Call → Demo</div>
+      <div class="kpi-value red">36%</div>
+      <div class="kpi-delta down">▼ 38% vs WK25 (58%)</div>
+      <div class="kpi-sublabel">17 demos from 47 calls</div>
+      <span class="kpi-drill">drill ↗</span>
+    </div>
+    <div class="kpi-card warn" onclick="openInsight('s_demo_close')">
+      <div class="kpi-label">Demo → Close</div>
+      <div class="kpi-value amber">47%</div>
+      <div class="kpi-delta down">▼ 9% vs WK25 (52%)</div>
+      <div class="kpi-sublabel">8 of 17 demos closed</div>
+      <span class="kpi-drill">drill ↗</span>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Avg Sales Cycle</div>
+      <div class="kpi-value white">9.2d</div>
+      <div class="kpi-delta up">▲ improved vs WK25 (11.4d)</div>
+      <div class="kpi-sublabel">Lead → close</div>
+    </div>
+    <div class="kpi-card urgent" onclick="openInsight('s1')">
+      <div class="kpi-label">Pipeline Value</div>
+      <div class="kpi-value amber">₹4.8L</div>
+      <div class="kpi-delta down">▼ 14% vs WK25</div>
+      <div class="kpi-sublabel">4 deals >14 days stalled</div>
+      <span class="kpi-drill">drill ↗</span>
+    </div>
+    <div class="kpi-card good">
+      <div class="kpi-label">Total Units Closed</div>
+      <div class="kpi-value green">21</div>
+      <div class="kpi-delta up">▲ 5% vs WK25 (20)</div>
+      <div class="kpi-sublabel">₹3.88L GMV</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Avg Order Value</div>
+      <div class="kpi-value white">₹19,200</div>
+      <div class="kpi-delta up">▲ 3.8% vs WK25</div>
+      <div class="kpi-sublabel">Above launch price ✓</div>
+    </div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-card" onclick="openInsight('s_trend')">
+      <div class="chart-title">Weekly Units Sold — 6 Week Trend</div>
+      <div class="chart-sub">Online + Channel Partner + Offline</div>
+      <div class="chart-wrap">
+        <canvas id="chart-units-trend"></canvas>
+      </div>
+    </div>
+    <div class="chart-card" onclick="openInsight('s_funnel_wk')">
+      <div class="chart-title">Funnel Conversion Rates — WK25 vs WK26</div>
+      <div class="chart-sub">Where is velocity dropping?</div>
+      <div class="chart-wrap">
+        <canvas id="chart-funnel-wk"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ONLINE D2C -->
+  <div class="segment-header">
+    <div class="segment-dot online"></div>
+    <div><div class="segment-name">Online D2C — heliumair.in</div>
+    <div class="segment-desc">Website orders · Pre-book conversions · Checkout</div></div>
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi-card"><div class="kpi-label">Pre-books (WK26)</div><div class="kpi-value white">31</div><div class="kpi-delta down">▼ 14% vs WK25</div></div>
+    <div class="kpi-card good"><div class="kpi-label">Pre-book → Order</div><div class="kpi-value green">71%</div><div class="kpi-delta up">▲ 7% vs WK25</div><div class="kpi-sublabel">22 confirmed orders</div></div>
+    <div class="kpi-card"><div class="kpi-label">Checkout Abandon</div><div class="kpi-value white">38%</div><div class="kpi-delta down">▼ 4pts vs WK25 (34%)</div></div>
+    <div class="kpi-card"><div class="kpi-label">Online Revenue</div><div class="kpi-value white">₹4.22L</div><div class="kpi-delta up">▲ 8% vs WK25</div></div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- CHANNEL PARTNER -->
+  <div class="segment-header">
+    <div class="segment-dot partner"></div>
+    <div><div class="segment-name">Channel Partners</div>
+    <div class="segment-desc">Authorised dealers · City-wise · Order velocity</div></div>
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi-card warn" onclick="openInsight('s3')"><div class="kpi-label">Partner Orders</div><div class="kpi-value amber">7</div><div class="kpi-delta down">▼ 30% vs WK25 (10)</div><span class="kpi-drill">drill ↗</span></div>
+    <div class="kpi-card"><div class="kpi-label">Active Partners</div><div class="kpi-value white">11/14</div><div class="kpi-delta neutral">3 inactive this week</div></div>
+    <div class="kpi-card"><div class="kpi-label">Partner Revenue</div><div class="kpi-value white">₹1.29L</div><div class="kpi-delta down">▼ 22% vs WK25</div></div>
+    <div class="kpi-card"><div class="kpi-label">Avg Partner AOV</div><div class="kpi-value white">₹18,490</div><div class="kpi-delta neutral">At base price</div></div>
+  </div>
+
+  <div class="chart-card" style="margin-bottom:20px" onclick="openInsight('s3')">
+    <div class="chart-title">Partner Performance by City — WK26</div>
+    <div class="chart-sub">Units sold, pipeline, last activity</div>
+    <table class="data-table">
+      <thead><tr><th>Partner City</th><th>Stores</th><th>Units Sold</th><th>Pipeline</th><th>Last Order</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Jaipur</td><td class="mono">9</td><td class="mono">0</td><td class="mono">₹55,470</td><td class="mono">WK24</td><td><span class="pill red">Stalled</span></td></tr>
+        <tr><td>Surat</td><td class="mono">1</td><td class="mono">3</td><td class="mono">₹18,490</td><td class="mono">WK26</td><td><span class="pill green">Active</span></td></tr>
+        <tr><td>Delhi</td><td class="mono">1</td><td class="mono">2</td><td class="mono">₹36,980</td><td class="mono">WK25</td><td><span class="pill amber">Slow</span></td></tr>
+        <tr><td>Dhanbad</td><td class="mono">1</td><td class="mono">1</td><td class="mono">₹18,490</td><td class="mono">WK26</td><td><span class="pill green">Active</span></td></tr>
+        <tr><td>Alwar</td><td class="mono">1</td><td class="mono">1</td><td class="mono">—</td><td class="mono">WK26</td><td><span class="pill green">Active</span></td></tr>
+        <tr><td>Jodhpur</td><td class="mono">1</td><td class="mono">0</td><td class="mono">₹18,490</td><td class="mono">WK23</td><td><span class="pill red">Stalled</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <hr class="divider">
+
+  <!-- OFFLINE SELF STORE -->
+  <div class="segment-header">
+    <div class="segment-dot offline"></div>
+    <div><div class="segment-name">Offline Self-Stores</div>
+    <div class="segment-desc">Walk-in to sale · In-store demo · Staff performance</div></div>
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi-card"><div class="kpi-label">Self-Store Units</div><div class="kpi-value white">9</div><div class="kpi-delta down">▼ 18% vs WK25</div></div>
+    <div class="kpi-card urgent" onclick="openInsight('m2')"><div class="kpi-label">Walk-in → Sale</div><div class="kpi-value red">4.1%</div><div class="kpi-delta down">▼ 31% vs WK25 (5.9%)</div><span class="kpi-drill">drill ↗</span></div>
+    <div class="kpi-card"><div class="kpi-label">Offline Revenue</div><div class="kpi-value white">₹1.66L</div><div class="kpi-delta down">▼ 15% vs WK25</div></div>
+    <div class="kpi-card"><div class="kpi-label">Avg Demo Duration</div><div class="kpi-value white">18 min</div><div class="kpi-delta neutral">Target: 15 min</div></div>
+  </div>
+
+  <!-- Stalled deals table -->
+  <div class="chart-card" onclick="openInsight('s1')">
+    <div class="chart-title">🔴 Stalled Pipeline — Needs Founder Attention</div>
+    <div class="chart-sub">Deals with no activity for 14+ days</div>
+    <table class="data-table">
+      <thead><tr><th>Lead Name</th><th>Value</th><th>Stage</th><th>Last Contact</th><th>Days Stalled</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr><td>Rahul M. — Jaipur</td><td class="mono">₹18,490</td><td><span class="pill amber">Demo Done</span></td><td class="mono">Jun 11</td><td class="mono" style="color:var(--red)">18d</td><td><span class="pill red">CALL NOW</span></td></tr>
+        <tr><td>Swati K. — Delhi</td><td class="mono">₹18,490</td><td><span class="pill blue">Negotiating</span></td><td class="mono">Jun 13</td><td class="mono" style="color:var(--red)">16d</td><td><span class="pill red">CALL NOW</span></td></tr>
+        <tr><td>Priya S. — Surat</td><td class="mono">₹18,490</td><td><span class="pill amber">Called</span></td><td class="mono">Jun 15</td><td class="mono" style="color:var(--amber)">14d</td><td><span class="pill amber">FOLLOW UP</span></td></tr>
+        <tr><td>Ankit V. — Jodhpur</td><td class="mono">₹18,490</td><td><span class="pill blue">Site Visit Done</span></td><td class="mono">Jun 15</td><td class="mono" style="color:var(--amber)">14d</td><td><span class="pill amber">FOLLOW UP</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div><!-- /sales -->
+
+
+<!-- ════════════════════════════════════════════════════════════════
+     OPS TAB
+═════════════════════════════════════════════════════════════════ -->
+<div id="tab-ops" class="tab-content">
+
+  <!-- AI Diagnosis -->
+  <div class="ai-panel">
+    <div class="ai-panel-header">
+      <div class="ai-label"><span class="ai-icon">🧠</span> AI Diagnosis — Operations</div>
+      <span style="font-size:11px;color:var(--text-muted);font-family:var(--font-mono)">WK26 vs WK25</span>
+    </div>
+    <div class="ai-grid">
+      <div class="insight-card watch" onclick="openInsight('o1')">
+        <div class="insight-header"><span class="insight-badge watch">🟡 Watch</span></div>
+        <div class="insight-title">Installation TAT slipping in Jaipur</div>
+        <div class="insight-body">Jaipur avg installation TAT is 5.2 days vs the 3-day SLA. 6 pending installs overdue. Technician capacity constraint — 2 of 3 techs on leave this week.</div>
+        <div class="insight-action watch">→ Deploy cover technician by Mon</div>
+        <div class="insight-drill">Click for evidence ↗</div>
+      </div>
+      <div class="insight-card ok" onclick="openInsight('o3')">
+        <div class="insight-header"><span class="insight-badge ok">🟢 On Track</span></div>
+        <div class="insight-title">Escalation rate healthy at 2.1%</div>
+        <div class="insight-body">3 escalations this week, all in installation category. No product defect reports. Average resolution TAT 1.4 days (SLA: 2 days). CSAT: 4.2/5.</div>
+        <div class="insight-action ok">→ Share weekly CSAT with team</div>
+        <div class="insight-drill">Click for evidence ↗</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DELIVERY SEGMENT -->
+  <div class="segment-header">
+    <div class="segment-dot ops"></div>
+    <div><div class="segment-name">Delivery Operations</div>
+    <div class="segment-desc">Order to doorstep · Courier performance · Exceptions</div></div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card good"><div class="kpi-label">Orders Shipped</div><div class="kpi-value green">22</div><div class="kpi-delta up">▲ of 22 orders placed</div><div class="kpi-sublabel">100% dispatch rate ✓</div></div>
+    <div class="kpi-card warn" onclick="openInsight('o_delay')"><div class="kpi-label">Delayed Deliveries</div><div class="kpi-value amber">2</div><div class="kpi-delta neutral">9% of shipments</div><div class="kpi-sublabel">Dhanbad pin exceptions</div><span class="kpi-drill">drill ↗</span></div>
+    <div class="kpi-card"><div class="kpi-label">Return Requests</div><div class="kpi-value white">1</div><div class="kpi-delta neutral">4.5% return rate</div><div class="kpi-sublabel">10-day policy in window</div></div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-card" onclick="openInsight('o_courier')">
+      <div class="chart-title">Courier Partner Performance</div>
+      <div class="chart-sub">On-time delivery rate WK24–WK26</div>
+      <div class="chart-wrap">
+        <canvas id="chart-courier"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- INSTALLATION SEGMENT -->
+  <div class="segment-header">
+    <div class="segment-dot amber" style="background:var(--amber)"></div>
+    <div><div class="segment-name">Installation Operations</div>
+    <div class="segment-desc">Scheduling · TAT · Technician capacity · Reschedules</div></div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card"><div class="kpi-label">Installs Scheduled</div><div class="kpi-value white">19</div><div class="kpi-delta neutral">of 22 delivered</div></div>
+    <div class="kpi-card good"><div class="kpi-label">Installs Completed</div><div class="kpi-value green">13</div><div class="kpi-delta neutral">68% completion rate</div></div>
+    <div class="kpi-card warn" onclick="openInsight('o1')"><div class="kpi-label">Avg Install TAT</div><div class="kpi-value amber">3.8d</div><div class="kpi-delta down">▼ SLA breach: target 3d</div><div class="kpi-sublabel">Jaipur pulling avg up</div><span class="kpi-drill">drill ↗</span></div>
+    <div class="kpi-card warn"><div class="kpi-label">Pending Installs</div><div class="kpi-value amber">6</div><div class="kpi-delta neutral">3 overdue vs SLA</div></div>
+    <div class="kpi-card"><div class="kpi-label">Reschedules</div><div class="kpi-value white">3</div><div class="kpi-delta neutral">16% reschedule rate</div><div class="kpi-sublabel">Customer-initiated: 2</div></div>
+    <div class="kpi-card good"><div class="kpi-label">Install CSAT</div><div class="kpi-value green">4.4/5</div><div class="kpi-delta up">▲ 0.2 vs WK25</div></div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-card" onclick="openInsight('o1')">
+      <div class="chart-title">Installation TAT by City — WK26</div>
+      <div class="chart-sub">Jaipur breaching 3-day SLA</div>
+      <div class="chart-wrap">
+        <canvas id="chart-install-tat"></canvas>
+      </div>
+    </div>
+    <div class="chart-card" onclick="openInsight('o_install_trend')">
+      <div class="chart-title">Installation Completion Rate — 6 Weeks</div>
+      <div class="chart-sub">Scheduled vs completed trend</div>
+      <div class="chart-wrap">
+        <canvas id="chart-install-trend"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ESCALATIONS -->
+  <div class="segment-header">
+    <div class="segment-dot" style="background:var(--red)"></div>
+    <div><div class="segment-name">Escalations & Support</div>
+    <div class="segment-desc">Open tickets · Categories · Resolution TAT · CSAT</div></div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card good"><div class="kpi-label">Escalation Rate</div><div class="kpi-value green">2.1%</div><div class="kpi-delta neutral">3 of 143 total customers</div></div>
+    <div class="kpi-card"><div class="kpi-label">Open Tickets</div><div class="kpi-value white">2</div><div class="kpi-delta neutral">1 resolved this week</div></div>
+    <div class="kpi-card good"><div class="kpi-label">Resolution TAT</div><div class="kpi-value green">1.4d</div><div class="kpi-delta up">SLA: 2 days ✓</div></div>
+    <div class="kpi-card good"><div class="kpi-label">Overall CSAT</div><div class="kpi-value green">4.2/5</div><div class="kpi-delta up">▲ 0.1 vs WK25</div></div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-card" onclick="openInsight('o3')">
+      <div class="chart-title">Escalation Categories — WK26</div>
+      <div class="chart-sub">Type breakdown of 3 tickets</div>
+      <div class="chart-wrap">
+        <canvas id="chart-escalations"></canvas>
+      </div>
+    </div>
+    <div class="chart-card" onclick="openInsight('o_csat')">
+      <div class="chart-title">CSAT Score Trend — 6 Weeks</div>
+      <div class="chart-sub">Overall customer satisfaction</div>
+      <div class="chart-wrap">
+        <canvas id="chart-csat"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-title">Open Escalation Tickets</div>
+    <div class="chart-sub">All active issues this week</div>
+    <table class="data-table">
+      <thead><tr><th>Ticket ID</th><th>Customer</th><th>City</th><th>Category</th><th>Opened</th><th>SLA</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">#ESC-041</td><td>Ankita R.</td><td>Jaipur</td><td>Installation delay</td><td class="mono">Jun 25</td><td class="mono" style="color:var(--amber)">Breaching</td><td><span class="pill amber">In Progress</span></td></tr>
+        <tr><td class="mono">#ESC-042</td><td>Dev S.</td><td>Surat</td><td>Remote issue</td><td class="mono">Jun 27</td><td class="mono" style="color:var(--green)">Within SLA</td><td><span class="pill blue">Pending Tech</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div><!-- /ops -->
+
+</main><!-- /main -->
+</div><!-- /app -->
+
+
+<!-- ══ DRILLDOWN MODAL ══════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="modal-title">Evidence</div>
+        <div class="modal-meta" id="modal-meta"></div>
+      </div>
+      <button class="modal-close" onclick="closeModalBtn()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<!-- ══ IMPORT MODAL ═════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="import-overlay" onclick="closeImport(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">Import Real Data</div>
+        <div class="modal-meta">Replace mock data with your actual weekly numbers</div>
+      </div>
+      <button class="modal-close" onclick="closeImportBtn()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-section">
+        <div class="modal-section-title">Data Format</div>
+        <p style="font-size:13px;color:var(--ice-dim);margin-bottom:16px">Paste your weekly data as JSON, or upload a CSV. The AI will re-run diagnosis automatically on import.</p>
+        <div class="import-area" onclick="document.getElementById('file-input').click()">
+          <div class="import-icon">📂</div>
+          <div class="import-label">Drop CSV / JSON here or click to browse</div>
+          <div class="import-hint">Supports: leads.csv · sales.csv · ops.csv · helium-data.json</div>
+          <input type="file" id="file-input" style="display:none" accept=".csv,.json" onchange="handleFile(event)">
+        </div>
+        <div class="modal-section-title">Or paste JSON directly</div>
+        <textarea class="import-json" placeholder='{
+  "week": 26,
+  "marketing": {
+    "ad_spend": 112000,
+    "leads": 84,
+    "roas_meta": 1.8,
+    "website_visits": 4820
+  },
+  "sales": {
+    "units_sold": 21,
+    "gmv": 388000,
+    "calls": 47,
+    "demos": 17
+  },
+  "ops": {
+    "avg_delivery_tat": 2.8,
+    "installs_completed": 13,
+    "escalations": 3
+  }
+}'></textarea>
+        <div style="display:flex;gap:10px;margin-top:14px">
+          <button class="btn btn-amber" onclick="importData()" style="flex:1">⚡ Import & Re-diagnose</button>
+          <button class="btn btn-outline" onclick="closeImportBtn()">Cancel</button>
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Connected Integrations</div>
+        <div class="status-row"><span class="status-label">📊 Google Sheets (Weekly Report)</span><span class="status-val" style="color:var(--ice-dim)">Not connected</span></div>
+        <div class="status-row"><span class="status-label">📣 Meta Ads Manager</span><span class="status-val" style="color:var(--ice-dim)">Not connected</span></div>
+        <div class="status-row"><span class="status-label">🛒 Heliumair.in Orders</span><span class="status-val" style="color:var(--ice-dim)">Not connected</span></div>
+        <div class="status-row"><span class="status-label">📦 Shiprocket / BlueDart</span><span class="status-val" style="color:var(--ice-dim)">Not connected</span></div>
+        <p style="font-size:11px;color:var(--text-muted);margin-top:12px;font-family:var(--font-mono)">Integrations coming soon — for now use JSON import above.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<script>
+// ══ MOCK DATA ════════════════════════════════════════════════════════
+const WKS = ['WK21','WK22','WK23','WK24','WK25','WK26'];
+const AMBER = '#f5b841', RED='#e04a35', GREEN='#3dd68c', BLUE='#4e8ef7', ICE='#b8ccde';
+const GRID_C = 'rgba(28,36,64,0.8)';
+
+Chart.defaults.color = '#6b8aab';
+Chart.defaults.borderColor = '#1c2440';
+Chart.defaults.font.family = "'JetBrains Mono',monospace";
+Chart.defaults.font.size = 11;
+
+function chartDefaults(extra={}) {
+  return {
+    responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{backgroundColor:'#111526',borderColor:'#242d4a',borderWidth:1,padding:10,titleColor:ICE,bodyColor:ICE}},
+    scales:{x:{grid:{color:GRID_C}},y:{grid:{color:GRID_C}}},
+    ...extra
+  };
+}
+
+// ── Chart: Overview — GMV Trend ────────────────────────────────────
+const OV_WKS = ['WK13','WK14','WK15','WK16','WK17','WK18','WK19','WK20','WK21','WK22','WK23','WK24','WK25','WK26'];
+const OV_GMV = [21820,40310,76360,76360,76360,92150,129620,203580,259160,370000,518520,554700,784290,718240];
+const OV_ONL = [1,1,2,2,2,3,4,6,8,10,14,12,20,22];
+const OV_PAR = [0,0,1,1,1,1,2,3,4,6,8,10,10,7];
+const OV_OFF = [0,1,1,1,1,1,1,2,2,4,6,8,11,9];
+
+new Chart(document.getElementById('chart-ov-gmv'),{
+  type:'line',
+  data:{
+    labels:OV_WKS,
+    datasets:[{
+      label:'GMV (₹)',data:OV_GMV,
+      borderColor:AMBER,backgroundColor:'rgba(245,184,65,0.08)',
+      borderWidth:2.5,pointRadius:3,pointBackgroundColor:OV_GMV.map((v,i)=>i===13?RED:AMBER),
+      tension:0.4,fill:true
+    }]
+  },
+  options:{...chartDefaults(),
+    plugins:{legend:{display:false},tooltip:{backgroundColor:'#111526',borderColor:'#242d4a',borderWidth:1,padding:10,titleColor:ICE,bodyColor:ICE,callbacks:{label:c=>'₹'+c.raw.toLocaleString('en-IN')}}},
+    scales:{
+      x:{grid:{color:GRID_C},ticks:{maxRotation:45,font:{size:9}}},
+      y:{grid:{color:GRID_C},title:{display:true,text:'GMV (₹)',color:ICE},
+         ticks:{callback:v=>v>=100000?(v/100000).toFixed(1)+'L':'₹'+v.toLocaleString('en-IN')}}
+    }
+  }
+});
+
+// ── Chart: Overview — Units by Channel ─────────────────────────────
+new Chart(document.getElementById('chart-ov-units'),{
+  type:'bar',
+  data:{
+    labels:OV_WKS,
+    datasets:[
+      {label:'Online',data:OV_ONL,backgroundColor:'rgba(78,142,247,0.8)',borderRadius:3,stack:'s'},
+      {label:'Partner',data:OV_PAR,backgroundColor:'rgba(61,214,140,0.7)',borderRadius:3,stack:'s'},
+      {label:'Offline',data:OV_OFF,backgroundColor:'rgba(245,184,65,0.7)',borderRadius:3,stack:'s'},
+    ]
+  },
+  options:{...chartDefaults(),
+    plugins:{legend:{display:true,labels:{color:ICE,boxWidth:10}},tooltip:{backgroundColor:'#111526',borderColor:'#242d4a',borderWidth:1,padding:10,titleColor:ICE,bodyColor:ICE}},
+    scales:{
+      x:{grid:{color:GRID_C},stacked:true,ticks:{maxRotation:45,font:{size:9}}},
+      y:{grid:{color:GRID_C},stacked:true,title:{display:true,text:'Units',color:ICE}}
+    }
+  }
+});
+
+// ── Chart: Ad Spend vs Leads ────────────────────────────────────────
+new Chart(document.getElementById('chart-spend-leads'), {
+  type:'bar',
+  data:{
+    labels:WKS,
+    datasets:[
+      {label:'Ad Spend (₹K)',data:[62,74,88,96,94,112],backgroundColor:'rgba(245,184,65,0.3)',borderColor:AMBER,borderWidth:2,yAxisID:'y1',order:2},
+      {label:'Leads',data:[54,68,92,88,107,84],type:'line',borderColor:GREEN,backgroundColor:'rgba(61,214,140,0.1)',borderWidth:2,pointRadius:4,pointBackgroundColor:GREEN,tension:0.4,yAxisID:'y2',order:1},
+    ]
+  },
+  options:{...chartDefaults(),plugins:{legend:{display:true,labels:{color:ICE,boxWidth:12}},tooltip:{backgroundColor:'#111526',borderColor:'#242d4a',borderWidth:1,padding:10,titleColor:ICE,bodyColor:ICE}},
+    scales:{x:{grid:{color:GRID_C}},y1:{type:'linear',position:'left',grid:{color:GRID_C},title:{display:true,text:'Spend ₹K',color:AMBER}},y2:{type:'linear',position:'right',grid:{display:false},title:{display:true,text:'Leads',color:GREEN}}}}
+});
+
+// ── Chart: Channel Traffic ──────────────────────────────────────────
+new Chart(document.getElementById('chart-channels'),{
+  type:'doughnut',
+  data:{
+    labels:['Meta Paid','Google Paid','Organic/Direct','Instagram','YouTube','Referral'],
+    datasets:[{data:[38,25,18,10,5,4],backgroundColor:['rgba(245,184,65,0.8)','rgba(78,142,247,0.8)','rgba(61,214,140,0.8)','rgba(224,74,53,0.8)','rgba(180,100,240,0.8)','rgba(90,130,170,0.8)'],borderWidth:0,hoverOffset:6}]
+  },
+  options:{...chartDefaults(),plugins:{legend:{display:true,position:'right',labels:{color:ICE,boxWidth:10,font:{size:10}}},tooltip:{backgroundColor:'#111526',borderColor:'#242d4a',borderWidth:1,padding:10,titleColor:ICE,bodyColor:ICE}}}
+});
+
+// ── Chart: ROAS Trend ───────────────────────────────────────────────
+new Chart(document.getElementById('chart-roas'),{
+  type:'line',
+  data:{
+    labels:WKS,
+    datasets:[
+      {data:[3.2,3.6,3.4,3.1,2.9,1.8],borderColor:RED,backgroundColor:'rgba(224,74,53,0.1)',borderWidth:2,pointRadius:4,pointBackgroundColor:RED,tension:0.4},
+      {data:[3.5,3.5,3.5,3.5,3.5,3.5],borderColor:'rgba(245,184,65,0.4)',borderDash:[4,4],borderWidth:1,pointRadius:0},
+    ]
+  },
+  options:chartDefaults()
+});
+
+// ── Chart: City Walk-ins ────────────────────────────────────────────
+new Chart(document.getElementById('chart-city-walkins'),{
+  type:'bar',
+  data:{
+    labels:['Delhi','Jaipur','Alwar','Jodhpur','Surat','Dhanbad'],
+    datasets:[
+      {label:'WK25',data:[42,38,18,22,24,47],backgroundColor:'rgba(110,130,170,0.4)',borderRadius:4},
+      {label:'WK26',data:[48,52,20,25,26,47],backgroundColor:AMBER,borderRadius:4},
+    ]
+  },
+  options:{...chartDefaults(),plugins:{legend:{display:true,labels:{color:ICE,boxWidth:10}},tooltip:{backgroundColor:'#111526',borderColor:'#242d4a',borderWidth:1,padding:10,titleColor:ICE,bodyColor:ICE}}}
+});
+
+// ── Chart: City Demo → Conversion ──────────────────────────────────
+new Chart(document.getElementById('chart-city-conv'),{
+  type:'bar',
+  data:{
+    labels:['Delhi','Jaipur','Alwar','Jodhpur','Surat','Dhanbad'],
+    datasets:[{
+      label:'Demo→Close %',
+      data:[22,0,18,14,19,21],
+      backgroundColor:[GREEN,'rgba(224,74,53,0.8)',GREEN,AMBER,GREEN,GREEN],
+      borderRadius:4
+    }]
+  },
+  options:{...chartDefaults(),scales:{x:{grid:{color:GRID_C}},y:{grid:{color:GRID_C},max:30,title:{display:true,text:'%',color:ICE}}}}
+});
+
+// ── Chart: Units Trend ─────────────────────────────────────────────
+new Chart(document.getElementById('chart-units-trend'),{
+  type:'bar',
+  data:{
+    labels:WKS,
+    datasets:[
+      {label:'Online D2C',data:[8,10,14,12,14,12],backgroundColor:'rgba(78,142,247,0.7)',borderRadius:3},
+      {label:'Channel Partner',data:[4,6,8,10,10,7],backgroundColor:'rgba(61,214,140,0.7)',borderRadius:3},
+      {label:'Offline Self',data:[2,4,6,8,11,9],backgroundColor:'rgba(245,184,65,0.7)',borderRadius:3},
+    ]
+  },
+  options:{...chartDefaults({scales:{x:{stacked:true,grid:{color:GRID_C}},y:{stacked:true,grid:{color:GRID_C}}}}),plugins:{legend:{display:true,labels:{color:ICE,boxWidth:10}},tooltip:{backgroundColor:'#111526',borderColor:'#242d4a',borderWidth:1,padding:10,titleColor:ICE,bodyColor:ICE}}}
+});
+
+// ── Chart: Funnel WoW ──────────────────────────────────────────────
+new Chart(document.getElementById('chart-funnel-wk'),{
+  type:'bar',
+  data:{
+    labels:['Lead→Call','Call→Demo','Demo→Close','Overall'],
+    datasets:[
+      {label:'WK25',data:[66,58,52,20],backgroundColor:'rgba(110,130,170,0.5)',borderRadius:4},
+      {label:'WK26',data:[64,36,47,9.5],backgroundColor:[AMBER,RED,AMBER,RED],borderRadius:4},
+    ]
+  },
+  options:{...chartDefaults(),plugins:{legend:{display:true,labels:{color:ICE,boxWidth:10}},tooltip:{backgroundColor:'#111526',borderColor:'#242d4a',borderWidth:1,padding:10,titleColor:ICE,bodyColor:ICE}},scales:{x:{grid:{color:GRID_C}},y:{grid:{color:GRID_C},max:100,title:{display:true,text:'%',color:ICE}}}}
+});
+
+
+// ── Chart: Courier ─────────────────────────────────────────────────
+new Chart(document.getElementById('chart-courier'),{
+  type:'line',
+  data:{
+    labels:['WK24','WK25','WK26'],
+    datasets:[
+      {label:'BlueDart',data:[96,94,97],borderColor:GREEN,backgroundColor:'rgba(61,214,140,0.1)',borderWidth:2,pointRadius:4,pointBackgroundColor:GREEN,tension:0.4},
+      {label:'Delhivery',data:[88,82,84],borderColor:AMBER,backgroundColor:'rgba(245,184,65,0.08)',borderWidth:2,pointRadius:4,pointBackgroundColor:AMBER,tension:0.4},
+    ]
+  },
+  options:{...chartDefaults(),plugins:{legend:{display:true,labels:{color:ICE,boxWidth:10}},tooltip:{backgroundColor:'#111526',borderColor:'#242d4a',borderWidth:1,padding:10,titleColor:ICE,bodyColor:ICE}},scales:{x:{grid:{color:GRID_C}},y:{grid:{color:GRID_C},min:75,max:100,title:{display:true,text:'On-time %',color:ICE}}}}
+});
+
+// ── Chart: Install TAT ─────────────────────────────────────────────
+new Chart(document.getElementById('chart-install-tat'),{
+  type:'bar',
+  data:{
+    labels:['Delhi','Jaipur','Alwar','Jodhpur','Surat','Dhanbad'],
+    datasets:[
+      {label:'Install TAT (days)',data:[2.5,5.2,3.0,2.8,2.9,3.1],backgroundColor:[GREEN,RED,GREEN,GREEN,GREEN,AMBER],borderRadius:4},
+      {label:'SLA (3 days)',data:[3,3,3,3,3,3],type:'line',borderColor:'rgba(245,184,65,0.5)',borderDash:[4,4],borderWidth:1,pointRadius:0},
+    ]
+  },
+  options:{...chartDefaults(),plugins:{legend:{display:true,labels:{color:ICE,boxWidth:10}},tooltip:{backgroundColor:'#111526',borderColor:'#242d4a',borderWidth:1,padding:10,titleColor:ICE,bodyColor:ICE}}}
+});
+
+// ── Chart: Install Trend ───────────────────────────────────────────
+new Chart(document.getElementById('chart-install-trend'),{
+  type:'line',
+  data:{
+    labels:WKS,
+    datasets:[
+      {label:'Scheduled',data:[6,10,12,16,18,19],borderColor:BLUE,backgroundColor:'rgba(78,142,247,0.08)',borderWidth:2,pointRadius:4,pointBackgroundColor:BLUE,tension:0.4},
+      {label:'Completed',data:[6,9,11,15,16,13],borderColor:GREEN,backgroundColor:'rgba(61,214,140,0.08)',borderWidth:2,pointRadius:4,pointBackgroundColor:GREEN,tension:0.4},
+    ]
+  },
+  options:{...chartDefaults(),plugins:{legend:{display:true,labels:{color:ICE,boxWidth:10}},tooltip:{backgroundColor:'#111526',borderColor:'#242d4a',borderWidth:1,padding:10,titleColor:ICE,bodyColor:ICE}}}
+});
+
+// ── Chart: Escalations ────────────────────────────────────────────
+new Chart(document.getElementById('chart-escalations'),{
+  type:'doughnut',
+  data:{
+    labels:['Installation Delay','Remote Support','Product Issue'],
+    datasets:[{data:[2,1,0],backgroundColor:['rgba(245,184,65,0.8)','rgba(78,142,247,0.8)','rgba(224,74,53,0.8)'],borderWidth:0,hoverOffset:4}]
+  },
+  options:{...chartDefaults(),plugins:{legend:{display:true,position:'right',labels:{color:ICE,boxWidth:10,font:{size:11}}},tooltip:{backgroundColor:'#111526',borderColor:'#242d4a',borderWidth:1,padding:10,titleColor:ICE,bodyColor:ICE}}}
+});
+
+// ── Chart: CSAT ───────────────────────────────────────────────────
+new Chart(document.getElementById('chart-csat'),{
+  type:'line',
+  data:{
+    labels:WKS,
+    datasets:[{data:[3.8,4.0,3.9,4.1,4.1,4.2],borderColor:GREEN,backgroundColor:'rgba(61,214,140,0.08)',borderWidth:2,pointRadius:4,pointBackgroundColor:GREEN,tension:0.4}]
+  },
+  options:{...chartDefaults(),scales:{x:{grid:{color:GRID_C}},y:{grid:{color:GRID_C},min:3,max:5,title:{display:true,text:'CSAT /5',color:ICE}}}}
+});
+
+// ── Funnel: Online ────────────────────────────────────────────────
+const funnelOnline = [
+  {label:'Impressions',val:'5,95,000',pct:100,drop:''},
+  {label:'Clicks',val:'8,160',pct:1.4,drop:'-98.6%'},
+  {label:'Visits',val:'4,820',pct:0.81,drop:'-41%'},
+  {label:'Signups',val:'84',pct:1.74,drop:'-98.3%'},
+  {label:'Pre-books',val:'31',pct:36.9,drop:'-63%'},
+  {label:'Orders',val:'22',pct:71,drop:'-29%'},
+];
+renderFunnel('funnel-online', funnelOnline, AMBER);
+
+// ── Funnel: Sales ─────────────────────────────────────────────────
+const funnelSales = [
+  {label:'Leads',val:'84',pct:100,drop:''},
+  {label:'Calls Booked',val:'54',pct:64,drop:'-36%'},
+  {label:'Calls Completed',val:'47',pct:56,drop:'-13%'},
+  {label:'Demos',val:'17',pct:36,drop:'-64%',alert:true},
+  {label:'Closed',val:'8',pct:47,drop:'-53%'},
+];
+renderFunnel('funnel-sales', funnelSales, GREEN);
+
+function renderFunnel(id, rows, color) {
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.innerHTML = rows.map((r,i) => `
+    <div class="funnel-row">
+      <div class="funnel-label">${r.label}</div>
+      <div class="funnel-bar-wrap">
+        <div class="funnel-bar" style="width:${r.pct}%;background:${r.alert?RED:color};opacity:${0.5+r.pct/200}">
+          <span class="funnel-bar-val" style="color:${r.pct>15?'#000':color}">${r.val}</span>
+        </div>
+      </div>
+      <div class="funnel-pct">${r.pct}%</div>
+      <div class="funnel-drop" style="color:${r.alert?RED:'var(--ice-dim)'}">${r.drop}</div>
+    </div>
+  `).join('');
+}
+
+// ══ TAB SWITCHING ════════════════════════════════════════════════════
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ══ MODAL SYSTEM ═════════════════════════════════════════════════════
+const INSIGHTS = {
+  m1:{
+    title:'Meta Ads — ROAS Collapse',
+    meta:'WK26 · Urgent · Marketing',
+    body:`
+      <div class="modal-section">
+        <div class="modal-section-title">What happened</div>
+        <div class="evidence-row"><span class="evidence-icon">📉</span><div><div class="evidence-text">ROAS dropped from 2.9× (WK25) to 1.8× (WK26) — a 38% decline in a single week.</div><div class="evidence-meta">Source: Meta Ads Manager · Jun 29 pull</div></div></div>
+        <div class="evidence-row"><span class="evidence-icon">💸</span><div><div class="evidence-text">Ad spend increased ₹18,000 (19% higher) while leads captured dropped from 107 → 84 units. CPL: ₹840 → ₹1,348.</div><div class="evidence-meta">Calculated from Meta Ads + CRM data</div></div></div>
+        <div class="evidence-row"><span class="evidence-icon">📅</span><div><div class="evidence-text">Same 2 ad creatives (Video-01: "Cool for 100sqft" and Static-03: "₹18,490") have been running since Jun 10 — 19 days with no refresh.</div><div class="evidence-meta">Meta Ads creative age tracker</div></div></div>
+        <div class="evidence-row"><span class="evidence-icon">📊</span><div><div class="evidence-text">CTR dropped from 1.47% → 1.2%, frequency hit 4.2× — classic creative fatigue signal.</div><div class="evidence-meta">Facebook Audience Insights</div></div></div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Recommended Actions</div>
+        <div class="evidence-row"><span class="evidence-icon">1️⃣</span><div><div class="evidence-text">Brief designer today — need 3 new creatives (UGC testimonial, summer heat hook, energy saving ₹30/day angle).</div></div></div>
+        <div class="evidence-row"><span class="evidence-icon">2️⃣</span><div><div class="evidence-text">Pause underperforming ad sets with CPL > ₹1,500. Reallocate ₹20K to Google Search (higher intent).</div></div></div>
+        <div class="evidence-row"><span class="evidence-icon">3️⃣</span><div><div class="evidence-text">Launch A/B test: existing audience vs lookalike of top 50 purchasers.</div></div></div>
+      </div>
+    `
+  },
+  m2:{
+    title:'Jaipur — High Demos, Zero Conversions',
+    meta:'WK26 · Watch · Marketing + Sales',
+    body:`
+      <div class="modal-section">
+        <div class="modal-section-title">Evidence</div>
+        <div class="evidence-row"><span class="evidence-icon">📍</span><div><div class="evidence-text">Jaipur recorded 52 walk-ins (28% of national total) and 21 demos this week — the highest of any city.</div></div></div>
+        <div class="evidence-row"><span class="evidence-icon">❌</span><div><div class="evidence-text">Units sold in Jaipur via offline channel: 0 (zero). Last sale was WK24.</div></div></div>
+        <div class="evidence-row"><span class="evidence-icon">❓</span><div><div class="evidence-text">Two likely causes: (a) pricing objection — Rajasthan market may be more price-sensitive, (b) partner sales training gap — demo quality not converting.</div></div></div>
+        <div class="evidence-row"><span class="evidence-icon">📞</span><div><div class="evidence-text">No call log from Jaipur partners to sales team this week. Partner silence is itself a signal.</div></div></div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Immediate Actions</div>
+        <div class="evidence-row"><span class="evidence-icon">1️⃣</span><div><div class="evidence-text">Call top 3 Jaipur partners today — ask what objections customers raise post-demo.</div></div></div>
+        <div class="evidence-row"><span class="evidence-icon">2️⃣</span><div><div class="evidence-text">Consider EMI option for Jaipur market (Bajaj Finserv tie-up) — reduces ticket size perception.</div></div></div>
+        <div class="evidence-row"><span class="evidence-icon">3️⃣</span><div><div class="evidence-text">Send refresher training deck on objection handling + demo script to all 9 Jaipur partners.</div></div></div>
+      </div>
+    `
+  },
+  m3:{
+    title:'Organic Traffic Uplift — Press Coverage',
+    meta:'WK26 · On Track · Marketing',
+    body:`
+      <div class="modal-section">
+        <div class="modal-section-title">Evidence</div>
+        <div class="evidence-row"><span class="evidence-icon">📰</span><div><div class="evidence-text">ET, Inc42, News18, PTI articles (Apr 2026) continue driving referral traffic. Referral visits up 18% WoW even 10 weeks post-publish.</div></div></div>
+        <div class="evidence-row"><span class="evidence-icon">💰</span><div><div class="evidence-text">CAC from organic: ₹0. 4 leads from direct/referral this week = pure profit-margin leads.</div></div></div>
+        <div class="evidence-row"><span class="evidence-icon">📝</span><div><div class="evidence-text">heliumair.in has no blog currently. SEO opportunity: "best AC for small rooms India", "0.8 ton AC India", "smart AC under 20000" — all high intent, low competition keywords.</div></div></div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Actions</div>
+        <div class="evidence-row"><span class="evidence-icon">1️⃣</span><div><div class="evidence-text">Publish 1 blog post this week on "Why 0.8 ton is right for Indian rooms under 120 sqft" — targets a real search query.</div></div></div>
+        <div class="evidence-row"><span class="evidence-icon">2️⃣</span><div><div class="evidence-text">Reach out to 3 more tech journalists for a product review feature (Gadgets360, 91Mobiles, BuyerGuide).</div></div></div>
+      </div>
+    `
+  },
+  s1:{
+    title:'Stalled Pipeline — 4 Deals Frozen',
+    meta:'WK26 · Urgent · Sales',
+    body:`
+      <div class="modal-section">
+        <div class="modal-section-title">Stalled Deal Evidence</div>
+        <div class="evidence-row"><span class="evidence-icon">🔴</span><div><div class="evidence-text"><b>Rahul M. (Jaipur)</b> — Demo completed Jun 11, no contact since. 18 days. Last note: "interested, wants to think over." ₹18,490 at risk.</div></div></div>
+        <div class="evidence-row"><span class="evidence-icon">🔴</span><div><div class="evidence-text"><b>Swati K. (Delhi)</b> — In negotiation since Jun 13. Asked for installation support SLA in writing. Never sent. 16 days gone.</div></div></div>
+        <div class="evidence-row"><span class="evidence-icon">🟡</span><div><div class="evidence-text"><b>Priya S. (Surat)</b> — Called Jun 15, said "calling back next week". Never did. Need follow-up — 14 days.</div></div></div>
+        <div class="evidence-row"><span class="evidence-icon">🟡</span><div><div class="evidence-text"><b>Ankit V. (Jodhpur)</b> — Site visit completed Jun 15. No quote sent. Founder oversight needed.</div></div></div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Combined Pipeline at Risk</div>
+        <div class="evidence-row"><span class="evidence-icon">💸</span><div><div class="evidence-text">4 × ₹18,490 = ₹73,960 in at-risk revenue. These were all warm leads that have gone cold due to follow-up gaps.</div></div></div>
+      </div>
+    `
+  },
+  s2:{
+    title:'Call → Demo Drop — 58% to 36%',
+    meta:'WK26 · Urgent · Sales',
+    body:`
+      <div class="modal-section">
+        <div class="modal-section-title">Evidence</div>
+        <div class="evidence-row"><span class="evidence-icon">📞</span><div><div class="evidence-text">47 calls completed this week. Only 17 progressed to demo booking. 30 calls had no follow-through action logged in CRM.</div></div></div>
+        <div class="evidence-row"><span class="evidence-icon">⏱</span><div><div class="evidence-text">Average call duration this week: 6.2 mins (vs 9.8 mins WK25). Shorter calls correlate with lower demo conversion — reps not qualifying fully.</div></div></div>
+        <div class="evidence-row"><span class="evidence-icon">🎯</span><div><div class="evidence-text">Possible ICP issue: leads from Meta Ads (lower intent) now dominate, while leads from Google Search (higher intent) declined 12%.</div></div></div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Actions</div>
+        <div class="evidence-row"><span class="evidence-icon">1️⃣</span><div><div class="evidence-text">Listen to 5–10 call recordings this week. Identify where objections arise and update call script.</div></div></div>
+        <div class="evidence-row"><span class="evidence-icon">2️⃣</span><div><div class="evidence-text">Add mandatory "next step" field in CRM — call cannot be marked complete without a demo scheduled or a reason for no-demo logged.</div></div></div>
+      </div>
+    `
+  },
+  s3:{
+    title:'Channel Partner Orders Flat — 3 Weeks',
+    meta:'WK26 · Watch · Sales',
+    body:`
+      <div class="modal-section">
+        <div class="modal-section-title">Evidence</div>
+        <div class="evidence-row"><span class="evidence-icon">📊</span><div><div class="evidence-text">Partner orders: WK24=10, WK25=10, WK26=7. Jaipur and Jodhpur have placed zero orders since WK23.</div></div></div>
+        <div class="evidence-row"><span class="evidence-icon">📦</span><div><div class="evidence-text">Jaipur partners may have unsold inventory from WK22–23 bulk order. Walk-ins high but conversions 0% — they're showing but not selling.</div></div></div>
+        <div class="evidence-row"><span class="evidence-icon">🏪</span><div><div class="evidence-text">Jodhpur partner last contacted sales team on Jun 2. 27 days of silence is abnormal.</div></div></div>
+      </div>
+    `
+  },
+  o1:{
+    title:'Jaipur Installation TAT — SLA Breach',
+    meta:'WK26 · Watch · Operations',
+    body:`
+      <div class="modal-section">
+        <div class="modal-section-title">Evidence</div>
+        <div class="evidence-row"><span class="evidence-icon">⏱</span><div><div class="evidence-text">Jaipur average install TAT: 5.2 days vs SLA of 3 days. 6 pending installations, 3 of which are already past SLA.</div></div></div>
+        <div class="evidence-row"><span class="evidence-icon">👷</span><div><div class="evidence-text">Jaipur has 3 trained installation technicians. 2 are on leave this week (personal + medical). Only 1 active — handling 6 pending jobs.</div></div></div>
+        <div class="evidence-row"><span class="evidence-icon">😤</span><div><div class="evidence-text">Ticket #ESC-041 (Ankita R., Jaipur) opened Jun 25 due to delayed installation — customer frustrated.</div></div></div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Actions</div>
+        <div class="evidence-row"><span class="evidence-icon">1️⃣</span><div><div class="evidence-text">Deploy 1 technician from Delhi to Jaipur for this week. 5-hour train journey, worth it to clear backlog.</div></div></div>
+        <div class="evidence-row"><span class="evidence-icon">2️⃣</span><div><div class="evidence-text">Proactively call all 6 pending Jaipur customers with updated install date — prevents further escalations.</div></div></div>
+      </div>
+    `
+  },
+  o2:{title:'Delivery TAT — National Overview',meta:'WK26 · On Track · Operations',body:`<div class="modal-section"><div class="modal-section-title">Evidence</div><div class="evidence-row"><span class="evidence-icon">✅</span><div><div class="evidence-text">National avg delivery TAT: 2.8 days vs 3-day SLA. 20 of 22 shipments delivered on time.</div></div></div><div class="evidence-row"><span class="evidence-icon">⚠️</span><div><div class="evidence-text">Dhanbad: 2 shipments delayed to 4.2 days avg due to remote pin code routing via Delhivery. Switching these to BlueDart would solve it.</div></div></div></div>`},
+  o3:{title:'Escalations — Weekly Summary',meta:'WK26 · On Track · Operations',body:`<div class="modal-section"><div class="modal-section-title">Evidence</div><div class="evidence-row"><span class="evidence-icon">🎫</span><div><div class="evidence-text">3 escalations this week: 2 installation delays (Jaipur), 1 remote support (Surat app connectivity). 0 product defect reports.</div></div></div><div class="evidence-row"><span class="evidence-icon">⭐</span><div><div class="evidence-text">CSAT 4.2/5 — customers satisfied with product even when delivery/install has minor delays. Brand trust holding.</div></div></div></div>`},
+};
+
+function openInsight(id) {
+  const d = INSIGHTS[id] || {title:'Drill-down',meta:'Details',body:'<p style="color:var(--ice-dim);font-size:13px">Detailed data for this metric coming soon. Import your real data to enable full drill-down.</p>'};
+  document.getElementById('modal-title').textContent = d.title;
+  document.getElementById('modal-meta').textContent = d.meta;
+  document.getElementById('modal-body').innerHTML = d.body;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModal(e){if(e.target===document.getElementById('modal-overlay'))closeModalBtn()}
+function closeModalBtn(){document.getElementById('modal-overlay').classList.remove('open')}
+function openImport(){document.getElementById('import-overlay').classList.add('open')}
+function closeImport(e){if(e.target===document.getElementById('import-overlay'))closeImportBtn()}
+function closeImportBtn(){document.getElementById('import-overlay').classList.remove('open')}
+
+function importData() {
+  const ta = document.querySelector('textarea.import-json');
+  try {
+    const d = JSON.parse(ta.value);
+    alert(`✅ Data imported for Week ${d.week}!\nGMV: ₹${(d.sales?.gmv||0).toLocaleString()}\nLeads: ${d.marketing?.leads||0}\nRe-running diagnosis...`);
+    closeImportBtn();
+  } catch(e) {
+    alert('Invalid JSON — please check format and try again.');
+  }
+}
+function handleFile(e) {
+  const f = e.target.files[0];
+  if(!f) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    document.querySelector('textarea.import-json').value = ev.target.result.substring(0,2000);
+  };
+  reader.readAsText(f);
+}
+function runDiagnosis() {
+  const btn = document.querySelector('.btn-amber');
+  btn.textContent = '⚡ Diagnosing...';
+  btn.disabled = true;
+  setTimeout(()=>{btn.textContent='⚡ Run Diagnosis';btn.disabled=false;alert('✅ Diagnosis complete!\n\n🔴 2 Urgent issues in Marketing\n🔴 2 Urgent issues in Sales\n🟡 1 Watch item in OPS\n🟢 All other metrics within threshold.')},1400);
+}
+
+// ── Counter animation on tab switch ────────────────────────────────
+function animateCounters() {
+  document.querySelectorAll('.kpi-value').forEach(el => {
+    el.style.opacity='0';
+    el.style.transform='translateY(8px)';
+    setTimeout(()=>{el.style.transition='all 0.4s';el.style.opacity='1';el.style.transform='translateY(0)'},100+Math.random()*200);
+  });
+}
+animateCounters();
+</script>
+</body>
+</html>
